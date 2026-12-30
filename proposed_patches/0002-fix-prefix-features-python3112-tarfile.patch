@@ -1,0 +1,31 @@
+diff --git a/src/prediction/prefix_features.py b/src/prediction/prefix_features.py
+index 659feed..64ed623 100644
+--- a/src/prediction/prefix_features.py
++++ b/src/prediction/prefix_features.py
+@@ -216,7 +216,25 @@ def extract_prefix_features(
+             fileobj=io.BytesIO(archive.stdout),
+             mode="r:",
+         ) as tar:
+-            tar.extractall(snapshot, filter="data")
++            if hasattr(tarfile, "data_filter"):
++                tar.extractall(snapshot, filter="data")
++            else:
++                # Safe fallback for Python < 3.11.4 where filter= is unavailable.
++                resolved_snapshot = snapshot.resolve()
++                safe_members = []
++                for member in tar.getmembers():
++                    if member.issym() or member.islnk() or member.isdev():
++                        continue
++                    member_path = (resolved_snapshot / member.name).resolve()
++                    if (
++                        member_path != resolved_snapshot
++                        and resolved_snapshot not in member_path.parents
++                    ):
++                        raise ValueError(
++                            f"Unsafe archive member path: {member.name!r}"
++                        )
++                    safe_members.append(member)
++                tar.extractall(snapshot, members=safe_members)
+ 
+         graph = build_dependency_graph(snapshot)
+         graph_metrics = calculate_graph_metrics(graph)

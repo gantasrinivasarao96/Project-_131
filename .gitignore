@@ -1,0 +1,16 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+database/reports/
+__pycache__/
+*.py[cod]
+

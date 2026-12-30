@@ -1,0 +1,6 @@
+{
+  "name": "Project 131 — Legacy Code Analyzer",
+  "description": "Automated code review and defect-risk analysis dashboard via graph-based dependency analysis, static checks, change impact, and refactoring guidance for legacy system modernization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

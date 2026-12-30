@@ -1,0 +1,54 @@
+diff --git a/src/analysis/repository_analyzer.py b/src/analysis/repository_analyzer.py
+index 228f507..4de6f8f 100644
+--- a/src/analysis/repository_analyzer.py
++++ b/src/analysis/repository_analyzer.py
+@@ -9,7 +9,7 @@ from src.analysis.git_history import analyze_git_history
+ from src.analysis.graph_metrics import calculate_graph_metrics
+ from src.analysis.risk_analysis import calculate_structural_risk
+ from src.analysis.static_analysis import run_static_analysis
+-from src.graph.graph_builder import build_dependency_graph
++from src.graph.graph_builder import EXCLUDED_DIRS, build_dependency_graph
+ from src.prediction.prefix_features import extract_prefix_features
+ from src.prediction.risk_baseline import calculate_risk_baseline
+ from src.refactoring.recommendation_engine import (
+@@ -30,7 +30,11 @@ def analyze_repository(
+             f"Repository directory not found: {root}"
+         )
+ 
+-    python_files = sorted(root.rglob("*.py"))
++    python_files = sorted(
++        path
++        for path in root.rglob("*.py")
++        if not any(part in EXCLUDED_DIRS for part in path.relative_to(root).parts)
++    )
+ 
+     try:
+         git_history = {
+diff --git a/src/main.py b/src/main.py
+index e0cbc44..895c32c 100644
+--- a/src/main.py
++++ b/src/main.py
+@@ -6,6 +6,7 @@ import tempfile
+ from pathlib import Path
+ 
+ from src.analysis.repository_analyzer import analyze_repository
++from src.graph.graph_builder import EXCLUDED_DIRS
+ from src.ingestion.zip_ingestion import extract_source_zip
+ from src.reporting.json_report import save_json_report
+ 
+@@ -56,7 +57,14 @@ def build_parser() -> argparse.ArgumentParser:
+ 
+ def _find_python_project(extraction_root: Path) -> Path:
+     """Find the project root in an extracted archive."""
+-    python_files = list(extraction_root.rglob("*.py"))
++    python_files = [
++        path
++        for path in extraction_root.rglob("*.py")
++        if not any(
++            part in EXCLUDED_DIRS
++            for part in path.relative_to(extraction_root).parts
++        )
++    ]
+ 
+     if not python_files:
+         raise ValueError(
